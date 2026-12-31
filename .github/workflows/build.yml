@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,8 +20,7 @@ jobs:
           mkdir -p app/src/main/assets
           curl -fL -o app/src/main/assets/ja.zip https://alphacephei.com/vosk/models/vosk-model-small-ja-0.22.zip
       - run: gradle assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
-        with:
-          name: tarjama-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v${{ github.run_number }} app/build/outputs/apk/debug/app-debug.apk --title "APK ${{ github.run_number }}"
